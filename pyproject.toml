@@ -1,5 +1,0 @@
-[tool.vercel]
-entrypoint = "index:app"
-
-[tool.vercel.scripts]
-build = "npm run build"

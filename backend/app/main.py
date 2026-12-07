@@ -223,11 +223,3 @@ async def analyze(request: AnalysisRequest) -> dict[str, Any]:
     target, findings = extract_findings(request)
     explanation = await explain_findings(target, findings)
     return {"target": target, "report_type": request.report_type, "findings": findings, "explanation": explanation}
-
-
-app.frontend(
-    "/",
-    directory=Path(__file__).resolve().parents[2] / "dist",
-    fallback="index.html",
-    check_dir=False,
-)
