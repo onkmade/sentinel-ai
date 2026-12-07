@@ -13,12 +13,6 @@ def test_health_endpoint():
     assert response.json() == {"status": "ok"}
 
 
-def test_fastapi_serves_built_frontend():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert "Sentinel AI" in response.text
-
-
 def test_nmap_parser_returns_open_ports_only():
     xml = """<?xml version="1.0"?>
     <nmaprun><host><address addr="203.0.113.8" addrtype="ipv4"/><ports>

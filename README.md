@@ -15,8 +15,8 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Edit backend/.env and set OPENAI_API_KEY to your key.
+# First-time setup only: cp .env.example .env
+# Set OPENAI_API_KEY in .env; don't overwrite an existing .env.
 uvicorn app.main:app --reload
 ```
 
@@ -33,16 +33,24 @@ npm run dev
 
 The frontend is at `src/App.jsx`; open `http://127.0.0.1:5173/` in your browser (or the Vite URL shown in the terminal). During local development, Vite proxies `/api` requests to `http://127.0.0.1:8000`. In production, the frontend uses same-origin `/api` requests by default. To host the frontend and API on different origins, set `VITE_API_URL` at build time and configure the backend's `CORS_ORIGINS` environment variable as a comma-separated list of allowed frontend origins.
 
-## Deploy to Vercel
+To run the multi-service Vercel routing locally instead, install the Vercel CLI (`npm install --global vercel`) and run `vercel dev` from the repository root.
 
-The repository is configured to deploy the Vite frontend and FastAPI API together:
+## Deploy to Vercel as multiple services
 
-1. Import `onkmade/sentinel-ai` into Vercel and keep the project root set to the repository root.
-2. Set `OPENAI_API_KEY` in the Vercel project's Environment Variables for the environments you deploy. Do not upload or commit `backend/.env`.
-3. Deploy. Vercel builds the frontend with `npm run build`, serves the generated `dist/` frontend, and runs FastAPI as a Python Function. API endpoints remain available under `/api` on the same origin.
-4. If the frontend is hosted separately, also set `CORS_ORIGINS` to its exact HTTPS origin, for example `https://sentinel-ai.example.com`.
+The root `vercel.json` defines two independently deployed services in one Vercel project:
 
-The backend uses Vercel's Python runtime and FastAPI's frontend integration for the Vite static build. `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are added as exact CORS origins automatically; same-origin requests do not require CORS.
+- `app` builds the Vite frontend from the repository root and receives public non-API paths.
+- `backend` runs FastAPI from `backend/` and receives public `/api/*` paths.
+
+To deploy:
+
+1. Import `onkmade/sentinel-ai` into Vercel and keep the project root at the repository root.
+2. Set `OPENAI_API_KEY` in the Vercel project environment variables. Do not upload or commit `backend/.env`.
+3. Deploy the project. The frontend calls the API through same-origin `/api` URLs.
+
+Both services are public on their assigned paths; requests under `/api/*` are routed to FastAPI, and other paths go to the frontend. The browser calls the API through the public rewrite, so there is no server-side service-to-service call and no service binding is configured. If server-side code later calls the backend directly, add a binding to the calling service and use its injected URL at runtime.
+
+The Python service has no frontend files and can be deployed independently from the Vite service. When developing the multi-service project locally with Vercel, use `vercel dev` from the repository root.
 
 ## Supported reports
 
